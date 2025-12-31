@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Year Surprise 🎆</title>
+
+<style>
+html,body{
+  margin:0; padding:0; width:100%; height:100%;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background:#0b0b0f; color:white; overflow:hidden;
+}
+.screen{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  justify-content:center; align-items:center;
+  opacity:0; pointer-events:none;
+  transition:opacity .6s ease, transform .6s ease;
+  transform:scale(0.96);
+}
+.screen.active{
+  opacity:1; pointer-events:auto;
+  transform:scale(1);
+}
+h1,h2{
+  text-align:center;
+  max-width:90%;
+  line-height:1.5;
+}
+button{
+  margin-top:25px;
+  padding:14px 34px;
+  font-size:18px;
+  border:none;
+  border-radius:14px;
+  cursor:pointer;
+  color:white;
+  background:linear-gradient(135deg,#ff3cac,#784ba0,#2b86c5);
+}
+input{
+  margin-top:20px;
+  padding:14px;
+  font-size:18px;
+  border-radius:12px;
+  border:none;
+  outline:none;
+  text-align:center;
+}
+canvas{
+  position:absolute; inset:0;
+  pointer-events:none;
+}
+.fadeUp{
+  animation:fadeUp .8s ease;
+}
+@keyframes fadeUp{
+  from{opacity:0; transform:translateY(20px);}
+  to{opacity:1; transform:translateY(0);}
+}
+#gift{
+  font-size:70px;
+  animation:bounce 1.2s infinite;
+  cursor:pointer;
+}
+@keyframes bounce{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-18px);}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fx"></canvas>
+
+<!-- START -->
+<div id="start" class="screen active">
+  <h1 class="fadeUp">🎁 Ready for something special?</h1>
+  <button onclick="show('name')">Start</button>
+</div>
+
+<!-- NAME -->
+<div id="name" class="screen">
+  <h2 class="fadeUp">Enter your name ✨</h2>
+  <input id="username" placeholder="Your name">
+  <button onclick="checkName()">Next</button>
+</div>
+
+<!-- DYNAMIC PAGE -->
+<div id="dynamic" class="screen"></div>
+
+<!-- GIFT -->
+<div id="giftScreen" class="screen">
+  <div id="gift">🎁</div>
+</div>
+
+<script>
+/* ---------- SCREEN CONTROL ---------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ---------- CANVAS FX (CLEAN BURSTS ONLY) ---------- */
+const canvas=document.getElementById('fx');
+const ctx=canvas.getContext('2d');
+canvas.width=innerWidth; canvas.height=innerHeight;
+
+let particles=[];
+function burst(x,y,count=30){
+  for(let i=0;i<count;i++){
+    particles.push({
+      x,y,
+      vx:(Math.random()-.5)*6,
+      vy:(Math.random()-.5)*6,
+      life:1,
+      c:`hsl(${Math.random()*360},100%,60%)`
+    });
+  }
+}
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    ctx.fillStyle=`rgba(${hex(p.c)},${p.life})`;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,3,0,Math.PI*2);
+    ctx.fill();
+    p.x+=p.vx; p.y+=p.vy; p.life-=0.03;
+  });
+  particles=particles.filter(p=>p.life>0);
+  requestAnimationFrame(animate);
+}
+function hex(hsl){
+  ctx.fillStyle=hsl;
+  return ctx.fillStyle.match(/\d+/g).slice(0,3).join(',');
+}
+animate();
+
+/* ---------- NAME LOGIC ---------- */
+function checkName(){
+  let n=document.getElementById('username').value.trim().toLowerCase();
+  if(n==="ariba") aribaFlow();
+  else if(n==="habiba") habibaFlow();
+  else genericFlow();
+}
+
+/* ---------- GENERIC ---------- */
+function genericFlow(){
+  show('giftScreen');
+}
+document.getElementById('gift').onclick=()=>{
+  burst(innerWidth/2,innerHeight/2,60);
+  setTimeout(()=>{
+    document.getElementById('dynamic').innerHTML=
+    `<h2 class="fadeUp">
+    🌟 As the year turns its final page,<br>
+    may your days ahead be lighter,<br>
+    your nights calmer,<br>
+    and your dreams closer than ever.<br><br>
+    Here’s to growth, peace, and unforgettable moments.<br>
+    Happy New Year 🎆✨
+    </h2>`;
+    show('dynamic');
+  },600);
+};
+
+/* ---------- ARIBA FLOW (CINEMATIC SPLIT) ---------- */
+const aribaPages=[
+"Is it really you? 🥹",
+"I really love you ❤️‍🩹",
+"You kinda understand me like no one ever did 😌",
+"I felt comfortable around you like I never did with anyone else 💖",
+"The head scratch ❤️‍🩹",
+"The tea spill 💅",
+"Didi… you are unlike anyone I’ve ever met.",
+"You see me in ways no one else ever did.",
+"Being around you feels safe. Calm. Like home.",
+"You are my favorite bari behn.",
+"My safe space. My inspiration.",
+"This surprise is for you… because no one deserves it more ❤️‍🩹",
+"Happy New Year Didi 🎆💖"
+];
+let ai=0;
+function aribaFlow(){
+  ai=0;
+  nextAriba();
+}
+function nextAriba(){
+  if(ai>=aribaPages.length) return;
+  document.getElementById('dynamic').innerHTML=
+  `<h2 class="fadeUp">${aribaPages[ai]}</h2>
+   <button onclick="nextAriba()">Next</button>`;
+  show('dynamic');
+  burst(innerWidth/2,innerHeight/2,40);
+  ai++;
+}
+
+/* ---------- HABIBA TROLL ---------- */
+let run=0;
+function habibaFlow(){
+  document.getElementById('dynamic').innerHTML=
+  `<h2 class="fadeUp">
+  New Year but it ain’t gonna be happy for you 💅
+  </h2>
+  <button id="runBtn">Next</button>`;
+  show('dynamic');
+
+  const btn=document.getElementById('runBtn');
+  btn.onmouseover=()=>{
+    if(run<3){
+      btn.style.position="absolute";
+      btn.style.left=Math.random()*70+"%";
+      btn.style.top=Math.random()*70+"%";
+      run++;
+    }
+  };
+  btn.onclick=()=>{
+    document.getElementById('dynamic').innerHTML=
+    `<h2 class="fadeUp">
+    Whyyyy u pppreeessssing neeexxxxt 🤧<br><br>
+    Fine. Agar itna hi chahiye,<br>
+    tell Ayyanu to wish it to you.<br>
+    Main nahi kar raha 💅
+    </h2>`;
+  };
+}
+</script>
+</body>
+</html>
